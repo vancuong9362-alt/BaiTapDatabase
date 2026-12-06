@@ -13,27 +13,41 @@ class ProductsController extends Controller
 {
     public function index(Request $request)
     {
-        $products = Products::with('category')->paginate(10);
+        // $products = Products::with('category')->paginate(10);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Lấy danh sách thành công',
-            'data' => $products->items(),
-            'meta' => [
-                'total' => $products->total(),
-                'per_page' => $products->perPage(),
-                'current_page' => $products->currentPage(),
-                'last_page' => $products->lastPage()
-            ]
-        ]);
+        // return response()->json([
+        //     'success' => true,
+        //     'message' => 'Lấy danh sách thành công',
+        //     'data' => $products->items(),
+        //     'meta' => [
+        //         'total' => $products->total(),
+        //         'per_page' => $products->perPage(),
+        //         'current_page' => $products->currentPage(),
+        //         'last_page' => $products->lastPage()
+        //     ]
+        // ]);
+        try {
+
+            return Products::query()->join('categories', 'products.category_id', '=', 'categories.id')
+                ->select('products.id', 'products.name as product_name', 'categories.name as categories_name')
+                ->get();
+        } catch (\Throwable $th) {
+            throw $th;
+        }
     }
     public function show($id)
     {
-        $Products = Products::with('Category')->find($id);
+        // $Products = Products::with('Category')->find($id);
+        $Products = Products::query()
+            ->join('categories', 'products.category_id', '=', 'categories.id')
+            ->select('products.id', 'products.name as product_name', 'categories.name as categories_name')
+            ->where('products.id', $id)
+            ->first();
         if (!$Products) {
             return response()->json(['message' => 'không tìm thấy sản phẩm'], 404);
         }
         return response()->json($Products);
+
     }
     public function add(AddProductsRequest $request)
     {
